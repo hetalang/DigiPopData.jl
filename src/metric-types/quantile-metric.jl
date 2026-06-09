@@ -149,14 +149,7 @@ PARSERS["quantile"] = (row) -> begin
     size   = _get_int(row, Symbol("metric.size"))
     levels = _get_float_list(row, Symbol("metric.levels"))
     values = _get_float_list(row, Symbol("metric.values"))
-    skip_nan_raw = get(row, Symbol("metric.skip_nan"), false)
-    skip_nan = if skip_nan_raw === missing || skip_nan_raw == ""
-        false
-    elseif skip_nan_raw isa AbstractString
-        parse(Bool, skip_nan_raw)
-    else
-        Bool(skip_nan_raw)
-    end
+    skip_nan = _get_bool(row, Symbol("metric.skip_nan"), false)
 
     QuantileMetric(size, levels, values; skip_nan)
 end

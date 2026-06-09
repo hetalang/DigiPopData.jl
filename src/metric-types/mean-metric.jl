@@ -81,10 +81,8 @@ end
 
 PARSERS["mean"] = (row) -> begin
     size = _get_int(row, Symbol("metric.size"))
-    mean = row[Symbol("metric.mean")] |> safe_float
-    sd   = row[Symbol("metric.sd")]   |> safe_float
+    mean = _get_float(row, Symbol("metric.mean"))
+    sd   = _get_float(row, Symbol("metric.sd"))
 
     MeanMetric(size, mean, sd)
 end
-
-safe_float(x) = x isa String ? parse(Float64, x) : float(x)

@@ -93,8 +93,8 @@ end
 
 PARSERS["mean_sd"] = (row) -> begin
     size = _get_int(row, Symbol("metric.size"))
-    mean = row[Symbol("metric.mean")] |> safe_float
-    sd   = row[Symbol("metric.sd")]   |> safe_float
+    mean = _get_float(row, Symbol("metric.mean"))
+    sd   = _get_float(row, Symbol("metric.sd"))
 
     MeanSDMetric(size, mean, sd)
 end
