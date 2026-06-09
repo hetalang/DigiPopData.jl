@@ -1,4 +1,5 @@
 # Metric Data Format
+
 Experimental and clinical data are represented in DigiPopData.jl as a collection of **metrics**, i.e. aggregated summary statistics describing real patient populations.
 Each metric defines a population-level experimental target that can be compared to individual-level simulations.
 
@@ -27,17 +28,62 @@ mb = MetricBinding(
 )
 ```
 
-## Tabular metric definition
+## YAML representation
 
-For practical workflows, metrics are usually defined in a table and loaded in bulk (e.g. from CSV or `DataFrame`) using `parse_metric_bindings`.
-Each row corresponds to one metric.
+When defining metrics in a YAML file, the same information is represented as follows:
+
+```yaml
+- id: m_mean_conc24_Tx
+  scenario: Tx
+  metric:
+    type: mean
+    size: 40
+    mean: 2.1
+    sd: 0.2
+  endpoint: conc_t24
+  active: true
+  weight: 2.0
+```
+
+The particular `metric` properties depend on the metric type, see more details in [Overview](metrics.md).
+
+A set of metric bindings can be defined as a list of such entries in a YAML file as follows:
+
+```yaml
+- id: m_mean_conc24_Tx
+  scenario: Tx
+  metric: { type: mean, size: 40, mean: 2.1, sd: 0.2 } # compact inline format
+  endpoint: conc_t24
+  active: true
+  weight: 2.0
+- id: m_biomarker_q_Tx
+  scenario: Tx
+  metric: { type: quantile, size: 40, levels: [0.25, 0.50, 0.75], values: [0.1, 1.35, 10.1] }
+  endpoint: biomarker
+  active: true
+  weight: 0.5
+...
+```
+
+And loaded using `parse_metric_bindings`:
+
+```julia
+using YAML
+bindings_dict = YAML.load_file("data.yml")
+bindings = parse_metric_bindings(bindings_dict)
+```
+
+## Tabular metric binding definition
+
+For practical workflows, metric bindings are usually defined in a table and loaded in bulk (e.g. from CSV or `DataFrame`) using `parse_metric_bindings`.
+Each row corresponds to one metric binding.
 
 ### Core columns
 
-A metric table typically includes:
+A metric binding table typically includes:
 
 - `id` — unique object identifier  
-- `active` — whether the metric is included in the loss (`1` or `0`, default is `1`)
+- `active` — whether the binding is included in the loss (`1` or `0`, default is `1`)
 - `weight` — optional multiplier applied to this row's contribution to the total loss (default is `1.0`)
 - `scenario` — scenario identifier used to match simulation conditions  
 - `endpoint` — name of the simulation output column used for comparison  
@@ -45,9 +91,9 @@ A metric table typically includes:
 - `metric.size` — experimental sample size
 - `metric.<prop>` — additional metric-specific properties, see more details in [Overview](metrics.md)
 
-## Example table
+### Example table
 
-The table below defines two metrics for the same scenario `Tx`:
+The table below defines two metric bindings for the same scenario `Tx`:
 
 | id | active | scenario | metric.type | metric.size | weight | endpoint | metric.mean | metric.sd | metric.levels | metric.values |
 |---|---:|---|---|---:|---:|---|---:|---:|---:|---:|
@@ -62,11 +108,11 @@ Interpretation:
 In practice, you may store only the columns required by the metric types used in your dataset.
 In case of multiple metrics types, some columns may be left empty for certain rows (e.g. `metric.mean` and `metric.sd` are not used for quantile metrics).
 
-## Loading from CSV
+### Loading from CSV
 
 ```julia
 using CSV, DataFrames
 
-metrics_df = CSV.File("metrics.csv") |> DataFrame
-metrics = parse_metric_bindings(metrics_df)
+bindings_df = CSV.File("data.csv") |> DataFrame
+bindings = parse_metric_bindings(bindings_df)
 ```

@@ -136,3 +136,85 @@ end
 
 @test err isa ErrorException
 @test occursin("Failed to process row 2", sprint(showerror, err))
+
+yaml_bindings = [
+    Dict(
+        "id" => "m_mean_conc24_Tx",
+        "scenario" => "Tx",
+        "metric" => Dict(
+            "type" => "mean",
+            "size" => "40",
+            "mean" => "2.1",
+            "sd" => 0.2,
+        ),
+        "endpoint" => "conc_t24",
+        "active" => "1",
+        "weight" => "2.0",
+    ),
+    Dict(
+        "id" => "m_biomarker_q_Tx",
+        "scenario" => "Tx",
+        "metric" => Dict(
+            "type" => "quantile",
+            "size" => 40.0,
+            "levels" => ["0.25", "0.50", "0.75"],
+            "values" => [0.1, 1.35, 10.1],
+            "skip_nan" => "true",
+        ),
+        "endpoint" => "biomarker",
+        "active" => true,
+        "weight" => 0.5,
+    ),
+]
+
+bindings_yaml = parse_metric_bindings(yaml_bindings)
+@test length(bindings_yaml) == 2
+@test bindings_yaml[1].metric isa MeanMetric
+@test bindings_yaml[2].metric isa QuantileMetric
+@test bindings_yaml[1].metric.size == 40
+@test bindings_yaml[1].active == true
+@test bindings_yaml[1].weight == 2.0
+@test bindings_yaml[2].metric.skip_nan == true
+
+yaml_root = Dict("bindings" => yaml_bindings)
+bindings_yaml_root = parse_metric_bindings(yaml_root)
+@test length(bindings_yaml_root) == 2
+
+yaml_flat = [
+    Dict(
+        :id => "m_srv",
+        :scenario => "Tx",
+        :endpoint => "tte",
+        Symbol("metric.type") => "survival",
+        Symbol("metric.size") => "100",
+        Symbol("metric.levels") => [0.9, 0.8, 0.7],
+        Symbol("metric.values") => [10.0, 20.0, 30.0],
+    ),
+]
+bindings_yaml_flat = parse_metric_bindings(yaml_flat)
+@test length(bindings_yaml_flat) == 1
+@test bindings_yaml_flat[1].metric isa SurvivalMetric
+
+yaml_bad_size = [
+    Dict(
+        "id" => "m_bad",
+        "scenario" => "Tx",
+        "endpoint" => "conc_t24",
+        "metric" => Dict(
+            "type" => "mean",
+            "size" => "40.5",
+            "mean" => 2.1,
+            "sd" => 0.2,
+        ),
+    ),
+]
+
+err_yaml = try
+    parse_metric_bindings(yaml_bad_size)
+    nothing
+catch e
+    e
+end
+
+@test err_yaml isa ErrorException
+@test occursin("Failed to process entry 1", sprint(showerror, err_yaml))

@@ -51,13 +51,7 @@ function parse_metric_bindings(df::DataFrame)
     bindings = MetricBinding[]
     for row in eachrow(df)
         mb = try
-            (; id, scenario, endpoint, var"metric.type") = row
-            active = _parse_metric_active(row)
-            haskey(PARSERS, var"metric.type") || throw(ArgumentError("Unknown metric type \"$(var"metric.type")\""))
-            dp = PARSERS[var"metric.type"](row)
-            weight = _parse_metric_weight(row)
-
-            MetricBinding(id, scenario, dp, endpoint, active, weight)
+            _parse_single_binding(row)
         catch e
             msg = "Failed to process row $(rownumber(row)): $(e)"
             throw(ErrorException(msg))
@@ -67,6 +61,150 @@ function parse_metric_bindings(df::DataFrame)
     end
 
     return bindings
+end
+
+"""
+    parse_metric_bindings(data::AbstractVector) -> Vector{MetricBinding}
+
+Parse a list of metric binding dicts (e.g. loaded from YAML) into
+[`MetricBinding`](@ref) objects.
+
+Each element must be a mapping with the same fields as a row in the tabular
+format, but with `metric` as a nested mapping instead of `metric.*` columns.
+Flat `metric.*` keys are also accepted and take precedence over nested ones.
+
+# Examples
+```julia
+using YAML
+data = YAML.load_file("metrics.yml")
+bindings = parse_metric_bindings(data)
+```
+"""
+function parse_metric_bindings(data::AbstractVector)
+    bindings = MetricBinding[]
+    for (i, raw_row) in enumerate(data)
+        mb = try
+            raw_row isa AbstractDict || throw(ArgumentError("Each entry must be a mapping, got $(typeof(raw_row))"))
+            row = _flatten_yaml_row(raw_row)
+            _parse_single_binding(row)
+        catch e
+            throw(ErrorException("Failed to process entry $i: $(e)"))
+        end
+        push!(bindings, mb)
+    end
+    return bindings
+end
+
+"""
+    parse_metric_bindings(data::AbstractDict) -> Vector{MetricBinding}
+
+Parse a mapping that wraps a list of metric bindings under one of the keys
+`bindings`, `metrics`, or `data`.
+
+# Examples
+```julia
+using YAML
+data = YAML.load_file("metrics.yml")  # root is a mapping, not a list
+bindings = parse_metric_bindings(data)
+```
+"""
+function parse_metric_bindings(data::AbstractDict)
+    for key in ("bindings", "metrics", "data")
+        value = _get_nocase(data, key, nothing)
+        value === nothing && continue
+        value isa AbstractVector && return parse_metric_bindings(value)
+        throw(ArgumentError("`$key` must be a list of metric bindings"))
+    end
+
+    # Single binding passed directly as a mapping
+    _get_nocase(data, "id", nothing) !== nothing && return parse_metric_bindings([data])
+
+    throw(ArgumentError("Cannot find metric bindings list in mapping. Expected one of keys: bindings, metrics, data"))
+end
+
+# Shared parsing logic — works with DataFrameRow or Dict{Symbol,Any}.
+function _parse_single_binding(row)
+    id       = string(row[:id])
+    scenario = string(row[:scenario])
+    endpoint = string(row[:endpoint])
+    metric_type = lowercase(strip(string(row[Symbol("metric.type")])))
+
+    active = _parse_metric_active(row)
+    haskey(PARSERS, metric_type) || throw(ArgumentError("Unknown metric type \"$metric_type\""))
+    dp     = PARSERS[metric_type](row)
+    weight = _parse_metric_weight(row)
+
+    MetricBinding(id, scenario, dp, endpoint, active, weight)
+end
+
+# Flatten a YAML mapping to Dict{Symbol,Any} with metric.* Symbol keys.
+# Supports both nested `metric:` mapping and flat `metric.type:` keys.
+# Flat keys take precedence over nested ones.
+function _flatten_yaml_row(raw_row::AbstractDict)
+    row = Dict{Symbol, Any}()
+
+    for (key, value) in raw_row
+        key_str = lowercase(strip(string(key)))
+
+        if key_str == "metric"
+            value isa AbstractDict || throw(ArgumentError("`metric` must be a mapping, got $(typeof(value))"))
+            for (mkey, mvalue) in value
+                mkey_str = lowercase(strip(string(mkey)))
+                row[Symbol("metric.$mkey_str")] = mvalue
+            end
+        else
+            # Works for both flat "metric.type" string keys and Symbol keys
+            row[Symbol(key_str)] = value
+        end
+    end
+
+    return row
+end
+
+# Universal row accessors — work with DataFrameRow (CSV strings) and
+# Dict{Symbol,Any} (YAML native types).
+
+function _get_int(row, key::Symbol)
+    value = row[key]
+    value isa Integer     && return Int(value)
+    value isa AbstractFloat && isinteger(value) && return Int(round(value))
+    value isa AbstractString && return parse(Int, strip(value))
+    throw(ArgumentError("`$key` must be integer-like, got $(typeof(value))"))
+end
+
+# Returns Vector{Float64}. Accepts native vector or semicolon/comma string.
+function _get_float_list(row, key::Symbol)
+    value = row[key]
+    if value isa AbstractVector
+        return [v isa AbstractString ? parse(Float64, strip(v)) : Float64(v) for v in value]
+    elseif value isa AbstractString
+        s = strip(value)
+        parts = occursin(';', s) ? split(s, ';') : split(s, ',')
+        return parse.(Float64, strip.(parts))
+    end
+    throw(ArgumentError("`$key` must be a list or delimited string, got $(typeof(value))"))
+end
+
+# Returns Vector{String}. Accepts native vector or semicolon/comma string.
+function _get_string_list(row, key::Symbol)
+    value = row[key]
+    if value isa AbstractVector
+        return String[string(v) for v in value]
+    elseif value isa AbstractString
+        s = strip(value)
+        parts = occursin(';', s) ? split(s, ';') : split(s, ',')
+        return String.(strip.(parts))
+    end
+    throw(ArgumentError("`$key` must be a list or delimited string, got $(typeof(value))"))
+end
+
+# Case-insensitive key lookup for AbstractDict (any key type).
+function _get_nocase(data::AbstractDict, key::String, default)
+    key_lower = lowercase(key)
+    for (k, v) in data
+        lowercase(string(k)) == key_lower && return v
+    end
+    return default
 end
 
 function _safe_weight(x)

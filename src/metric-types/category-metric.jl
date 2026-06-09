@@ -142,11 +142,9 @@ function validate(
 end
 
 PARSERS["category"] = (row) -> begin
-    size = row[Symbol("metric.size")]
-    groups_string = row[Symbol("metric.groups")]
-    groups = split(groups_string, ";") .|> String
-    rates_string = row[Symbol("metric.rates")]
-    rates = parse.(Float64, split(rates_string, ";"))
+    size   = _get_int(row, Symbol("metric.size"))
+    groups = _get_string_list(row, Symbol("metric.groups"))
+    rates  = _get_float_list(row, Symbol("metric.rates"))
 
     CategoryMetric(size, groups, rates)
 end
