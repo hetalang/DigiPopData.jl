@@ -134,9 +134,9 @@ function validate(sim::Vector{Float64}, dp::SurvivalMetric)
 end
 
 PARSERS["survival"] = (row) -> begin
-    size   = _get_int(row, Symbol("metric.size"))
-    levels = _get_float_list(row, Symbol("metric.levels"))
-    values = _get_float_list(row, Symbol("metric.values"))
+    size   = _get_int(row, :size)
+    levels = _get_float_list(row, :levels)
+    values = _get_float_list(row, :values)
 
     SurvivalMetric(size, levels, values)
 end

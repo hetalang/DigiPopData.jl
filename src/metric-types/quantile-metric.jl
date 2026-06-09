@@ -146,10 +146,10 @@ function validate(sim::AbstractVector{<:Real}, dp::QuantileMetric)
 end
 
 PARSERS["quantile"] = (row) -> begin
-    size   = _get_int(row, Symbol("metric.size"))
-    levels = _get_float_list(row, Symbol("metric.levels"))
-    values = _get_float_list(row, Symbol("metric.values"))
-    skip_nan = _get_bool(row, Symbol("metric.skip_nan"), false)
+    size   = _get_int(row, :size)
+    levels = _get_float_list(row, :levels)
+    values = _get_float_list(row, :values)
+    skip_nan = _get_bool(row, :skip_nan, false)
 
     QuantileMetric(size, levels, values; skip_nan)
 end

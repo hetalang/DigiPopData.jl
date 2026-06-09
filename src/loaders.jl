@@ -127,7 +127,7 @@ function _parse_single_binding(row)
     id       = string(row[:id])
     scenario = string(row[:scenario])
     endpoint = string(row[:endpoint])
-    metric_type = lowercase(strip(string(row[Symbol("metric.type")])))
+    metric_type = lowercase(strip(string(_get_required(row, :type))))
 
     active = _parse_metric_active(row)
     haskey(PARSERS, metric_type) || throw(ArgumentError("Unknown metric type \"$metric_type\""))
@@ -137,9 +137,9 @@ function _parse_single_binding(row)
     MetricBinding(id, scenario, dp, endpoint, active, weight)
 end
 
-# Flatten a YAML mapping to Dict{Symbol,Any} with metric.* Symbol keys.
+# Flatten a YAML mapping to Dict{Symbol,Any} with plain Symbol keys.
 # Supports both nested `metric:` mapping and flat `metric.type:` keys.
-# Flat keys take precedence over nested ones.
+# Flat keys and top-level keys take precedence over nested metric keys.
 function _flatten_yaml_row(raw_row::AbstractDict)
     row = Dict{Symbol, Any}()
 
@@ -150,10 +150,13 @@ function _flatten_yaml_row(raw_row::AbstractDict)
             value isa AbstractDict || throw(ArgumentError("`metric` must be a mapping, got $(typeof(value))"))
             for (mkey, mvalue) in value
                 mkey_str = lowercase(strip(string(mkey)))
-                row[Symbol("metric.$mkey_str")] = mvalue
+                row[Symbol(mkey_str)] = mvalue
             end
+        elseif startswith(key_str, "metric.")
+            # Flat key style: "metric.size" -> :size
+            row[Symbol(key_str[8:end])] = value
         else
-            # Works for both flat "metric.type" string keys and Symbol keys
+            # Works for plain string keys and Symbol keys
             row[Symbol(key_str)] = value
         end
     end
@@ -165,7 +168,7 @@ end
 # Dict{Symbol,Any} (YAML native types).
 
 function _get_int(row, key::Symbol)
-    value = row[key]
+    value = _get_required(row, key)
     value isa Integer     && return Int(value)
     value isa AbstractFloat && isinteger(value) && return Int(round(value))
     value isa AbstractString && return parse(Int, strip(value))
@@ -173,7 +176,7 @@ function _get_int(row, key::Symbol)
 end
 
 function _get_float(row, key::Symbol)
-    value = row[key]
+    value = _get_required(row, key)
     value isa Real && return Float64(value)
     value isa AbstractString && return parse(Float64, strip(value))
     throw(ArgumentError("`$key` must be float-like, got $(typeof(value))"))
@@ -181,7 +184,7 @@ end
 
 # Returns Vector{Float64}. Accepts native vector or semicolon/comma string.
 function _get_float_list(row, key::Symbol)
-    value = row[key]
+    value = _get_required(row, key)
     if value isa AbstractVector
         return [v isa AbstractString ? parse(Float64, strip(v)) : Float64(v) for v in value]
     elseif value isa AbstractString
@@ -194,7 +197,7 @@ end
 
 # Returns Vector{String}. Accepts native vector or semicolon/comma string.
 function _get_string_list(row, key::Symbol)
-    value = row[key]
+    value = _get_required(row, key)
     if value isa AbstractVector
         return String[string(v) for v in value]
     elseif value isa AbstractString
@@ -206,7 +209,7 @@ function _get_string_list(row, key::Symbol)
 end
 
 function _get_bool(row, key::Symbol, default::Bool)
-    value = get(row, key, default)
+    value = _get_optional(row, key, default)
     value === missing && return default
     value == "" && return default
 
@@ -223,6 +226,27 @@ function _get_bool(row, key::Symbol, default::Bool)
     end
 
     throw(ArgumentError("`$key` must be boolean or 0/1"))
+end
+
+# For metric-specific keys, support both plain `:size` and prefixed `:metric.size`.
+function _resolve_key(row, key::Symbol)
+    haskey(row, key) && return key
+
+    metric_key = Symbol("metric.$key")
+    haskey(row, metric_key) && return metric_key
+
+    throw(KeyError(key))
+end
+
+_get_required(row, key::Symbol) = row[_resolve_key(row, key)]
+
+function _get_optional(row, key::Symbol, default)
+    try
+        return _get_required(row, key)
+    catch e
+        e isa KeyError || rethrow()
+        return default
+    end
 end
 
 # Case-insensitive key lookup for AbstractDict (any key type).
@@ -242,6 +266,6 @@ function _safe_weight(x)
     x isa AbstractString ? parse(Float64, x) : Float64(x)
 end
 
-_parse_metric_weight(row) = _safe_weight(get(row, Symbol("weight"), DEFAULT_METRIC_WEIGHT))
+_parse_metric_weight(row) = _safe_weight(_get_optional(row, :weight, DEFAULT_METRIC_WEIGHT))
 
-_parse_metric_active(row) = _get_bool(row, Symbol("active"), DEFAULT_METRIC_ACTIVE)
+_parse_metric_active(row) = _get_bool(row, :active, DEFAULT_METRIC_ACTIVE)

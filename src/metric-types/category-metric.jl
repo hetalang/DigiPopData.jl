@@ -142,9 +142,9 @@ function validate(
 end
 
 PARSERS["category"] = (row) -> begin
-    size   = _get_int(row, Symbol("metric.size"))
-    groups = _get_string_list(row, Symbol("metric.groups"))
-    rates  = _get_float_list(row, Symbol("metric.rates"))
+    size   = _get_int(row, :size)
+    groups = _get_string_list(row, :groups)
+    rates  = _get_float_list(row, :rates)
 
     CategoryMetric(size, groups, rates)
 end

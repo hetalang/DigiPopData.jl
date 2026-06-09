@@ -80,9 +80,9 @@ function validate(sim::AbstractVector{<:Real}, ::MeanMetric)
 end
 
 PARSERS["mean"] = (row) -> begin
-    size = _get_int(row, Symbol("metric.size"))
-    mean = _get_float(row, Symbol("metric.mean"))
-    sd   = _get_float(row, Symbol("metric.sd"))
+    size = _get_int(row, :size)
+    mean = _get_float(row, :mean)
+    sd   = _get_float(row, :sd)
 
     MeanMetric(size, mean, sd)
 end
