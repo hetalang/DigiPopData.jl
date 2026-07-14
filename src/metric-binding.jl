@@ -96,16 +96,16 @@ function _validate_simulated(simulated::DataFrame, metric_bindings::Vector{Metri
 end
 
 """
-    get_loss(simulated::DataFrame, metric_bindings::Vector{MetricBinding}, cohort::Vector{String}) -> Float64
+    get_loss(simulated::DataFrame, metric_bindings::Vector{MetricBinding}, patient_group::Vector{String}) -> Float64
 
-Calculate total loss after restricting `simulated` to rows whose `id` is in `cohort`.
+Calculate total loss after restricting `simulated` to rows whose `id` is in `patient_group`.
 
 This method first filters the simulation table, then calls
 `get_loss(simulated_subset, metric_bindings)`.
 """
-function get_loss(simulated::DataFrame, metric_bindings::Vector{MetricBinding}, cohort::Vector{String}) 
+function get_loss(simulated::DataFrame, metric_bindings::Vector{MetricBinding}, patient_group::Vector{String}) 
     # select subset of DataFrame
-    selected = in.(simulated.id, Ref(cohort))
+    selected = in.(simulated.id, Ref(patient_group))
     simulated_subset = simulated[selected, :]
 
     get_loss(simulated_subset, metric_bindings)

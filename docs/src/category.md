@@ -113,7 +113,7 @@ simulated and experimental category distributions.
 ### Quadratic formulation for binary selection
 
 In virtual population selection problems, each simulated individual is either included or excluded
-from the cohort. This is represented by a binary selection vector
+from the selected virtual population. This is represented by a binary selection vector
 $X \in \{0,1\}^{N_{tot}}$, where $X_i = 1$ indicates that virtual patient $i$ is selected.
 
 For a categorical endpoint with $g$ groups, define indicator vectors
@@ -138,7 +138,7 @@ and $\Sigma' = N_{virt}(\mathrm{diag}(\vec{p}) - \vec{p}\vec{p}^T)$.
 
 Substituting $\vec{k} = Z^T X$ shows that $\Lambda(X)$ is a quadratic form
 with respect to the binary decision variables $X$.
-As a result, cohort selection based on `CategoryMetric`
+As a result, virtual population selection based on `CategoryMetric`
 can be formulated as a Mixed-Integer Quadratic Programming (MIQP) problem.
 
 ## Practical notes

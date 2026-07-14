@@ -53,8 +53,9 @@ A `MetricBinding` therefore establishes an explicit link between an experimental
 The resulting collection, `Vector{MetricBinding}`, represents the complete set of experimental targets and can be reused across different analyses.
 It serves as the primary input for loss computation between simulated individuals and experimental data.
 
-In parallel, the user generates individual-level simulations of a QSP model for a virtual patient population.
-Simulation results are stored in a tabular format in `CSV` file which then can be loaded into a table-like structure `DataFrame`, where each row corresponds to one virtual individual and columns contain model outputs such as concentrations, biomarkers, or event times.
+In parallel, the user generates individual-level simulations of a QSP model for a virtual patient pool or virtual population.
+Simulation results are stored in a tabular format in a `CSV` file, which can then be loaded into a table-like structure such as `DataFrame`, where each row corresponds to one virtual observation: simulated outputs for one virtual patient under one scenario.
+Columns contain model outputs such as concentrations, biomarkers, or event times.
 Depending on the task (e.g. parameter calibration, virtual population selection, or model comparison), these simulation results can be combined with the metric bindings to evaluate model performance.
 
 A standard entry point is the `get_loss` function, which takes a `Vector{MetricBinding}` and a table of individual simulations
@@ -70,7 +71,7 @@ Users may also implement custom analysis or optimization procedures that operate
     Define experimental target statistics (means, quantiles, survival curves, category proportions) using a unified metric-based data format, and compute statistically grounded mismatch between individual simulations and reported population-level data.
 
 - **Virtual population selection and weighting**
-    Evaluate large sets of simulated individuals against experimental metrics and use the resulting loss values to select or weight virtual patients so that the virtual population reproduces observed population variability.
+    Evaluate large sets of virtual patients against experimental metrics and use the resulting loss values to select or weight virtual patients so that the virtual population reproduces observed population variability.
 
 - **Comparison of model variants or assumptions**
     Apply the same set of experimental metrics to different model versions, parameterizations, or simulation scenarios, and compare their ability to reproduce published summary statistics in a consistent way.

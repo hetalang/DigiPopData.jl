@@ -24,7 +24,7 @@ Simulation data are expected to be loaded as a `DataFrame` with the following co
   Column names must match the identifiers referenced by experimental metrics.
   Type: `String`, `Int64`, or `Float64`
 
-Each row corresponds to one simulated individual under one scenario.
+Each row corresponds to one virtual observation: simulated outputs for one virtual patient under one scenario.
 For a given workflow, it is typically expected that all required endpoint values are present.
 
 ## CSV file format
@@ -42,7 +42,7 @@ simulation_df = CSV.File("simulation_data.csv") |> DataFrame
 
 ## Example
 
-Example of a simulation table for a virtual population:
+Example of a simulation table for virtual patients under two scenarios:
 
 | id   | scenario | conc_t24 | conc_t48 | biomarker_t48 | response |
 |------|----------|----------|----------| ------------- | -------- |

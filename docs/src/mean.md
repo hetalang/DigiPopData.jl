@@ -71,12 +71,12 @@ with known variance $\sigma^2$.
 ### Quadratic formulation for binary selection
 
 In virtual population selection problems, each simulated individual is either included
-or excluded from the selected cohort.
+or excluded from the selected virtual population.
 This is represented by a binary selection vector
 $X \in \{0,1\}^{N_{tot}}$, where $X_i = 1$ indicates that individual $i$ is selected.
 
 Let simulated individual outcomes be $y_1, \dots, y_{N_{tot}}$.
-The mean of the selected virtual cohort of fixed size $N_{virt}$ is
+The mean of the selected virtual population of fixed size $N_{virt}$ is
 
 ```math
 \mu_{virt}(X) = \frac{1}{N_{virt}} \sum_{i=1}^{N_{tot}} X_i y_i.
@@ -103,7 +103,7 @@ Substituting the expression for $\mu_{virt}(X)$ yields
 This expression is a **quadratic function of the binary variables $X$**.
 Therefore, virtual population selection based on `MeanMetric`
 can be formulated as a Mixed-Integer Quadratic Programming (MIQP) problem,
-provided that the cohort size $N_{virt}$ is fixed
+provided that the selected virtual population size $N_{virt}$ is fixed
 (e.g. enforced via a constraint $\sum_i X_i = N_{virt}$).
 
 ## Practical notes

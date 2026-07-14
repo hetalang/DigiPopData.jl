@@ -9,7 +9,7 @@ See API reference: [`MeanSDMetric`](@ref DigiPopData.MeanSDMetric).
 ## Concept
 
 Many publications report a mean and SD but do not provide individual observations.
-`MeanSDMetric` treats these summary statistics as fixed targets and evaluates how well a simulated cohort matches them.
+`MeanSDMetric` treats these summary statistics as fixed targets and evaluates how well a simulated virtual population matches them.
 
 The loss is implemented as a sum of two terms:
 - a mean-matching term (same structure as [`MeanMetric`](mean.md)),
@@ -80,10 +80,10 @@ to be additive with other metric losses.
 
 ## Quadratic formulation for binary selection
 
-For cohort selection, introduce a binary vector $X\in\{0,1\}^{N_{tot}}$ where $X_i=1$ means that individual $i$ is selected.
-Assume the selected cohort size is fixed: $\sum_i X_i = N_{virt}$.
+For virtual population selection, introduce a binary vector $X\in\{0,1\}^{N_{tot}}$ where $X_i=1$ means that individual $i$ is selected.
+Assume the selected virtual population size is fixed: $\sum_i X_i = N_{virt}$.
 
-The selected-cohort mean is:
+The selected virtual population mean is:
 ```math
 \mu_{virt}(X) = \frac{1}{N_{virt}}\sum_{i=1}^{N_{tot}} X_i y_i.
 ```

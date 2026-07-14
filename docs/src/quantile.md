@@ -3,7 +3,7 @@
 `QuantileMetric` is used for experimental endpoints reported as **quantiles**
 (e.g. median, quartiles, or arbitrary percentiles).
 It allows comparison of individual-level simulation results with aggregated
-quantile information published for a real population.
+quantile information published for a study population.
 
 The metric does **not** attempt to reconstruct an underlying continuous distribution.
 Instead, quantile information is represented in a structured way that enables

@@ -9,7 +9,7 @@ using DigiPopData
 
 # create metric based on Survival data
 metric1 = SurvivalMetric(
-    150,    # number of patients in the real population
+    150,    # experimental sample size
     [0.8111, 0.3480, 0.2852, 0.2538, 0.2307, 0.2307, 0.1818, 0.1338], # survival values in descending order
     [2., 5., 8., 10., 12., 15., 20., 25.] # time points
 )
@@ -21,17 +21,17 @@ loss_value = mismatch(
 )
 ```
 
-Compute the total loss between real and virtual populations defined in CSV files:
+Compute the total loss between experimental metric data and virtual patient simulation data defined in CSV files:
 
 ```julia
 using DigiPopData
 using DataFrames, CSV
 
-# Load the real population data from CSV file
+# Load the experimental metric data from CSV file
 metrics_df = CSV.read("metrics.csv", DataFrame)
 metrics = parse_metric_bindings(metrics_df)
 
-# Load the virtual population data from CSV file
+# Load the virtual patient simulation data from CSV file
 virtual_df = CSV.read("virtual_population.csv", DataFrame)
 
 loss = get_loss(virtual_df, metrics)
