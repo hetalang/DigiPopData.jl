@@ -30,7 +30,7 @@ A simulated result obtained from a virtual patient under a specific scenario.
 
 Examples include simulated biomarker values, time courses, response categories, AUC values, or clinical endpoints.
 
-A virtual observation is not the same as a virtual patient: the patient is the model instance, while the observation is a simulation output. May be different for different scenarios.
+A virtual observation is not the same as a virtual patient: the patient is the model instance, while the observation is a simulation output. It may differ across scenarios.
 
 ## Virtual Patient Pool
 
@@ -44,7 +44,7 @@ A set of virtual patients that has been meaningfully aligned with real-world dat
 
 A virtual population does not have to be only the final result of the workflow. Intermediate sets may also be called virtual populations if they have already passed a meaningful selection, filtering, weighting, or calibration step and are used as population-like model representations.
 
-Examples include baseline virtual population, plausible virtual population, endpoint-matched virtual population, and final virtual population.
+Examples include plausible virtual population, endpoint-matched virtual population, final virtual population, target-aligned virtual population, study-specific virtual population.
 
 ## Group Definition
 
@@ -70,15 +70,27 @@ A **virtual population** is formed through one or more selection, filtering, wei
 
 Virtual patient groups should correspond to real patient groups whenever the same or analogous group definitions can be applied.
 
-## Virtual Population Update
+## Virtual Population Calibration
 
-_To discuss in future._
-
-Alternative: Refinement, Adjustment, Calibration
+Alternatives: Refinement, Adjustment, Calibration, Update
 
 We need term for creation of VPop from Virtual Patient Pool or from one VPop to another VPop, e.g. from pool to endpoint-matched, or from endpoint-matched to final.
 
-The specific terms can be different, like: filtering, selection, weighting, calibration, subsetting, etc. But we also need a more general term for the overall process of moving from one virtual population to another.
+In some cases a new VPop is created from a previous VPop, by regenerating virtual patients. This is also a form of calibration.
+
+The specific terms can be different, like: filtering, selection, weighting, subsetting, re-generation, etc.
+
+## Virtual Cohort
+
+_A non-preferred synonym of "virtual population"._
+
+Use this term only when referring to other studies. In general documentation, prefer "virtual population".
+
+## Subpopulation
+
+_In current usage, this term is not preferred._
+
+Currently the meaning is the same as "virtual patient group" or "patient group".
 
 ## Digital Twin
 
@@ -86,8 +98,9 @@ _Currently without details_
 
 A virtual patient that is closely aligned with a specific real patient, often with the goal of making individualized predictions or treatment decisions.
 
-## Virtual Cohort
+## Comments
 
-_A non-preferred synonym of "virtual population"._
+- Currently the status of this glossary is "draft". It is expected to evolve over time as the field matures and as new terms are needed.
 
-Use this term only when referring to another studies. In general documentation, prefer "virtual population".
+- Further alignment of this glossary with FDA guidance, other regulatory sources, and groups working on virtual populations in systems pharmacology is recommended.
+
